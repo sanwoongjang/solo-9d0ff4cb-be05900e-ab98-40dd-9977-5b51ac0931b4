@@ -1,9 +1,17 @@
 {
   "name": "双相机突发过单出口样例",
-  "description": "入口 A/B 各 100 Mbps，出口 100 Mbps，共享 4 槽；13 帧突发（含 A2、B4 两个 CRC 坏帧），满槽默认丢新帧。同口帧接收时段不重叠。",
+  "description": "入口 A/B 各 100 Mbps，出口 100 Mbps，共享 4 槽；13 帧突发（含 A2、B4 两个 CRC 坏帧），满槽默认丢新帧。同口帧接收时段不重叠。另附可选入口流控：高水位 4 / 低水位 1 / 通知传播时延 0.06 ms，双口错开 0.06 ms 恢复。",
   "rates": { "a": "100", "b": "100", "e": "100" },
   "slots": 4,
   "policy": "drop_new",
+  "flow_control": {
+    "enabled": true,
+    "high_water": 4,
+    "low_water": 1,
+    "prop_delay_ms": "0.06",
+    "recovery": "stagger",
+    "stagger_ms": "0.06"
+  },
   "frames": [
     { "port": "A", "t_ms": "0.000", "length": 1500, "crc": true },
     { "port": "A", "t_ms": "0.130", "length": 1500, "crc": false },

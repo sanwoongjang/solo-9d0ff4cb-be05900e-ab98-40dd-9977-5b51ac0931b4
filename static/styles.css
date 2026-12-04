@@ -485,3 +485,185 @@ tr.row-full_new, tr.row-evicted { background: #fafafa; }
   .card-head-tabs { flex-direction: column; align-items: stretch; }
   .tabs { align-self: flex-start; overflow-x: auto; max-width: 100%; }
 }
+
+/* ---------------- 可选入口流控参数区 ---------------- */
+.fc-panel {
+  margin-top: 16px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f5f9ff, #fbfdff);
+  padding: 14px 16px 16px;
+}
+.fc-enable-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  margin: 0 0 12px;
+}
+.fc-enable-row input[type="checkbox"] {
+  width: 18px; height: 18px;
+  margin-top: 2px;
+  accent-color: #1d4ed8;
+  flex: none;
+  cursor: pointer;
+}
+.fc-enable-text b { display: block; font-size: 14.5px; color: var(--primary-dark); }
+.fc-enable-text small { display: block; color: var(--muted); font-size: 12.3px; margin-top: 2px; line-height: 1.5; }
+.fc-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  transition: opacity .15s;
+}
+.fc-fields:disabled { opacity: .55; }
+.fc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 18px;
+}
+.field-fc-recovery { grid-column: span 2; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field-fc-recovery legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+#fc-stagger-field.is-disabled .input-suffix input { background: #f1f5f9; color: var(--muted); }
+.fc-rule-note {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-2);
+  font-size: 12.3px;
+  line-height: 1.6;
+}
+.tab[data-mode="fc"] { color: #92400e; }
+.tab[data-mode="fc"].active { color: #92400e; box-shadow: 0 1px 4px rgba(146, 64, 14, .18); }
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  margin-left: 6px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: background .15s, transform .05s;
+}
+.mini-btn:hover { background: #1e40af; border-color: #1e40af; color: #fff; }
+.mini-btn:active { transform: translateY(1px); }
+
+/* ---------------- 流控结果横幅 / KPI ---------------- */
+.fc-banner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-radius: 12px;
+  border: 1px solid #fcd34d;
+  background: linear-gradient(120deg, #fffbeb 0%, #f0f9ff 100%);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+.fc-banner-main { min-width: 280px; flex: 1 1 320px; }
+.fc-banner-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-bottom: 8px;
+}
+.fc-method { display: flex; flex-direction: column; gap: 3px; }
+.fc-method-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.fc-method b { font-size: 16px; color: #7c2d12; }
+.fc-method small { font-size: 12.3px; color: var(--ink-2); }
+.fc-method.method-simul b { color: #166534; }
+.fc-banner-stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+.fc-banner-stats > div {
+  min-width: 86px;
+  background: rgba(255, 255, 255, .85);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.fc-banner-stats b { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fc-banner-stats span { font-size: 11.5px; color: var(--muted); }
+.hl-fc { color: #92400e; font-weight: 800; }
+.hl-warn { color: var(--warn); font-weight: 800; }
+
+.fc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.fc-kpi {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--primary);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.fc-kpi b { display: block; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fc-kpi span { font-size: 11.8px; color: var(--muted); }
+.fc-kpi.good { border-top-color: var(--good); }
+.fc-kpi.good b { color: var(--good); }
+.fc-kpi.warn { border-top-color: var(--warn); }
+.fc-kpi.warn b { color: var(--warn); }
+.fc-kpi.bad { border-top-color: var(--bad); }
+.fc-kpi.bad b { color: var(--bad); }
+.fc-kpi.muted { border-top-color: var(--drop); }
+.fc-kpi.blue { border-top-color: var(--primary); }
+.fc-meta { margin: 0; }
+
+/* ---------------- 流控 SVG 文本 ---------------- */
+svg.fc-control, svg.fc-gantt, svg.fc-occ { display: block; min-width: 760px; width: 100%; height: auto; }
+.fc-lane-label { fill: var(--ink-2); font-size: 12.5px; font-weight: 800; }
+.fc-lane-sub { fill: var(--muted); font-size: 10px; }
+.fc-wm-label { font-size: 10px; font-weight: 800; }
+.fc-recv-label { font-size: 10.5px; font-weight: 800; }
+
+/* ---------------- 流控表格 ---------------- */
+.fc-detail-table { min-width: 1240px; }
+.fc-notif-table { min-width: 980px; }
+.fc-detail-table .col-key, .fc-notif-table .col-key { background: #fffbeb; }
+.fc-detail-table th.col-key-head { background: #fef3c7; color: #92400e; }
+.fc-detail-table td.col-key { font-weight: 700; }
+.fc-detail-table td.cell-wait { color: #b45309; background: #fff7ed; }
+.fc-detail-table td.cell-ingress { color: #1d4ed8; }
+.notice-kind {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.notice-kind.pause { color: var(--bad); background: var(--bad-bg); }
+.notice-kind.resume { color: var(--good); background: var(--good-bg); }
+.badge.st-planned { color: #92400e; background: #fef3c7; }
+.badge.st-in_flight { color: #1d4ed8; background: var(--primary-soft); }
+.badge.st-delivered { color: var(--good); background: var(--good-bg); }
+.badge.st-revoked { color: var(--drop); background: var(--drop-bg); text-decoration: line-through; }
+tr.row-notice.notice-revoked { background: #f8fafc; color: var(--muted); }
+tr.row-notice.notice-revoked .fid { text-decoration: line-through; }
+
+@media (max-width: 980px) {
+  .field-fc-recovery { grid-column: span 1; }
+  .fc-banner { flex-direction: column; }
+  .fc-banner-stats > div { flex: 1 1 40%; }
+}

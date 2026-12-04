@@ -24,7 +24,7 @@
       </div>
     </div>
     <div class="topbar-tags">
-      <span>首字节计时</span><span>帧头 14 字节</span><span>离散事件仿真</span>
+      <span>首字节计时</span><span>帧头 14 字节</span><span>离散事件仿真</span><span>可选高低水位流控</span>
     </div>
   </div>
 </header>
@@ -80,6 +80,68 @@
         </div>
       </fieldset>
     </div>
+
+    <!-- ①-b 可选入口流控 -->
+    <div class="fc-panel" id="fc-panel">
+      <label class="fc-enable-row" for="fc-enabled">
+        <input type="checkbox" id="fc-enabled">
+        <span class="fc-enable-text">
+          <b>启用入口流控（可选）</b>
+          <small>按缓冲槽高/低水位向 A、B 双相机发暂停/恢复通知；启用后在第 4 个 Tab 输出流控闭环演练（收齐再发口径）</small>
+        </span>
+      </label>
+      <fieldset class="fc-fields" id="fc-fields" disabled>
+        <div class="fc-grid">
+          <label class="field">
+            <span>缓冲高水位 H（槽）</span>
+            <div class="input-suffix">
+              <input id="fc-high" type="number" min="1" max="10000" step="1" value="4" inputmode="numeric">
+              <em>占用 ≥ H 即暂停双口</em>
+            </div>
+          </label>
+          <label class="field">
+            <span>缓冲低水位 L（槽）</span>
+            <div class="input-suffix">
+              <input id="fc-low" type="number" min="0" max="10000" step="1" value="1" inputmode="numeric">
+              <em>占用 ≤ L 即恢复双口</em>
+            </div>
+          </label>
+          <label class="field">
+            <span>控制通知传播时延 d</span>
+            <div class="input-suffix">
+              <input id="fc-delay" type="number" min="0" step="any" value="0.05" inputmode="decimal">
+              <em>ms（通知在途时间）</em>
+            </div>
+          </label>
+          <fieldset class="field field-fc-recovery">
+            <legend>双口恢复方式</legend>
+            <div class="seg" id="fc-recovery-seg">
+              <label class="seg-opt">
+                <input type="radio" name="fc-recovery" value="simul" checked>
+                <span><b>两个恢复通知同时发</b><small>A/B 同时发出，均经过 d 到达相机</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="fc-recovery" value="stagger">
+                <span><b>错开至多一个 d</b><small>A 先 B 后，错开量 Δ 可填（0 ≤ Δ ≤ d）；再达高水位则撤销未发出的恢复通知</small></span>
+              </label>
+            </div>
+          </fieldset>
+          <label class="field" id="fc-stagger-field">
+            <span>错开量 Δ（仅错开恢复）</span>
+            <div class="input-suffix">
+              <input id="fc-stagger" type="number" min="0" step="any" value="0.05" inputmode="decimal" disabled>
+              <em>ms，≤ 传播时延 d</em>
+            </div>
+          </label>
+        </div>
+        <p class="fc-rule-note">
+          口径：帧表时刻是相机<b>最早可开传</b>时刻；相机收到通知才改变暂停态，同刻先收通知再开新帧；
+          已开传的帧发完，待发帧留在相机，恢复后按原定时刻先后与入线速率逐帧发送；
+          到达交换机的帧仍按上方所选满槽策略处理（通知在途窗口内仍可能槽满丢帧/抢占）。
+        </p>
+      </fieldset>
+    </div>
+
     <div class="actions">
       <button id="btn-run" class="btn primary" type="button">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>
@@ -151,6 +213,7 @@
         <div class="tabs" id="mode-tabs" role="tablist">
           <button class="tab active" data-mode="cut" role="tab" aria-selected="true" type="button">边收边发（直通）</button>
           <button class="tab" data-mode="saf" role="tab" aria-selected="false" type="button">收齐再发（存储转发）</button>
+          <button class="tab tab-fc" data-mode="fc" role="tab" aria-selected="false" type="button" hidden>入口流控（高低水位）</button>
         </div>
       </div>
       <div id="tab-panel"></div>
@@ -172,6 +235,13 @@
           <li><b>CRC 与坏帧：</b>CRC 要整帧收齐才知道。坏帧未开传即在收齐时刻丢弃；已开传则继续占满出口发送时长，发完后由接收端丢弃。</li>
           <li><b>槽位：</b>每帧从首字节到达起占 1 个共享槽，丢弃或出口发完才释放；同一时刻释放的槽，同刻到达的新帧可立即使用。</li>
           <li><b>满槽：</b>可丢新帧（尾丢弃），也可抢占一帧未开传的最旧旧帧；若在槽帧全部已开传，则抢占策略下仍只能丢新帧。</li>
+        </ul>
+        <ul class="notes-fc">
+          <li><b>可选入口流控：</b>网管填写缓冲槽高/低水位 H、L 与控制通知传播时延 d；占用达到 H 即向 A/B 双相机发<b>暂停</b>通知，降到 L 即发<b>恢复</b>通知（高低水位滞回，同一边沿只触发一次）。</li>
+          <li><b>通知在途与同刻相位：</b>通知经过 d 才到达相机，相机收到才改变暂停态；同一时刻按「收通知 → 开新帧」处理，故通知到达与某帧原定开传同刻时，先执行暂停/恢复。</li>
+          <li><b>相机排队：</b>已开传的帧照常发完；待发帧留在相机，恢复后按原定时刻先后、同口不重叠并按入线速率逐帧发送；明细表给出<b>实际入线起点</b>与<b>相机等待时间</b>（实际开传 − 表填最早可开传时刻）。</li>
+          <li><b>恢复方式与撤销：</b>两个恢复通知可<b>同时发</b>，也可<b>错开 Δ</b>（0 ≤ Δ ≤ d，A 先 B 后）；错开窗口内若再次达到高水位，<b>撤销尚未发出的恢复通知</b>并重新通知双口暂停。</li>
+          <li><b>流控下的满槽：</b>流控只控制相机开传节奏，通知在途的 d 窗口内相机仍可能开出新帧，到达交换机后仍按所选满槽策略（丢新/抢占）处理；流控 Tab 单独给出闭环时序、通知泳道与逐帧结果。</li>
         </ul>
       </div>
     </details>
